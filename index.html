@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rucha Goje | Video Editor</title>
+  <meta name="description" content="Rucha Goje, video editor. Commercials, brand ads and short-form content." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0a; --surface: #131313; --line: #222; --text: #ededed; --muted: #8a8a8a;
+      --accent: #e5484d;
+      --sans: "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 400; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+    /* Nav */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; border-bottom: 1px solid transparent; transition: background .3s, border-color .3s; }
+    nav.scrolled { background: rgba(10,10,10,.8); backdrop-filter: blur(12px); border-color: var(--line); }
+    nav .container { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+    .logo { font-weight: 600; font-size: 15px; letter-spacing: .5px; }
+    nav ul { display: flex; gap: 36px; list-style: none; font-size: 14px; }
+    nav ul a { color: var(--muted); transition: color .2s; }
+    nav ul a:hover { color: var(--text); }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3dd68c; box-shadow: 0 0 0 4px rgba(61,214,140,.15); }
+
+    /* Hero */
+    .hero { padding: 200px 0 140px; }
+    .hero h1 { font-size: clamp(44px, 7.5vw, 104px); font-weight: 500; line-height: 1.02; letter-spacing: -2.5px; max-width: 1000px; margin: 20px 0 32px; }
+    .hero h1 em { letter-spacing: -1px; }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .hero-row p { color: var(--muted); max-width: 440px; font-size: 17px; }
+    .actions { display: flex; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); transition: background .2s, color .2s, border-color .2s; }
+    .btn:hover { border-color: #555; }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn.primary:hover { background: #fff; }
+
+    /* Sections */
+    section { padding: 120px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 56px; flex-wrap: wrap; }
+    h2 { font-size: clamp(34px, 4.5vw, 56px); font-weight: 500; letter-spacing: -1.5px; line-height: 1.1; margin-top: 12px; }
+
+    /* Filters */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters button { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); font-size: 13px; cursor: pointer; transition: all .2s; }
+    .filters button:hover { color: var(--text); }
+    .filters button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* Work grid */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 32px; }
+    .card { cursor: pointer; }
+    .card.hide { display: none; }
+    .thumb { aspect-ratio: 16/10; border-radius: 12px; overflow: hidden; position: relative; background: var(--surface); border: 1px solid var(--line); }
+    .thumb-img { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; transition: transform .7s ease; }
+    .thumb-blur { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45); }
+    .card.vertical .thumb-img { background-size: contain; }
+    .card:hover .thumb-img { transform: scale(1.05); }
+    .thumb .num { position: absolute; top: 18px; left: 20px; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .thumb .mini-play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.95); display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.85); transition: all .3s; }
+    .thumb .mini-play svg { width: 18px; margin-left: 3px; fill: #0a0a0a; }
+    .card:hover .mini-play { opacity: 1; transform: scale(1); }
+    .card-info { display: flex; justify-content: space-between; align-items: baseline; padding-top: 18px; gap: 16px; }
+    .card-info h3 { font-size: 20px; font-weight: 500; letter-spacing: -.3px; }
+    .card-info p { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+    /* Before / After card */
+    .split { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
+    .split .pane { position: relative; overflow: hidden; background: var(--surface); }
+    .split .thumb-img { background-size: contain; }
+    .pane-tag { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; background: rgba(0,0,0,.65); padding: 5px 12px; border-radius: 999px; }
+    .thumb .num, .thumb .mini-play { z-index: 1; }
+
+    /* Services */
+    .services { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+    .service { padding: 32px 28px 8px 0; }
+    .service + .service { padding-left: 28px; border-left: 1px solid var(--line); }
+    .service .label { margin-bottom: 40px; }
+    .service h3 { font-size: 20px; font-weight: 500; margin-bottom: 10px; }
+    .service p { color: var(--muted); font-size: 14px; }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; }
+    .about-text p:not(.label) { font-size: 22px; line-height: 1.5; letter-spacing: -.3px; margin-bottom: 24px; }
+    .about-text p.muted { color: var(--muted); font-size: 16px; letter-spacing: 0; }
+    .tools { list-style: none; }
+    .tools li { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .tools li:first-child { border-top: 1px solid var(--line); }
+    .tools li span { color: var(--muted); font-size: 13px; }
+
+    /* Contact */
+    #contact { text-align: center; padding: 160px 0; }
+    #contact h2 { font-size: clamp(44px, 7vw, 96px); letter-spacing: -2.5px; margin: 20px 0 40px; }
+    .email { font-size: clamp(18px, 2.4vw, 26px); border-bottom: 1px solid var(--muted); padding-bottom: 4px; transition: border-color .2s, color .2s; }
+    .email:hover { color: #fff; border-color: #fff; }
+    .contact-links { display: flex; justify-content: center; align-items: baseline; gap: 16px 40px; flex-wrap: wrap; }
+    .socials { margin-top: 48px; display: flex; justify-content: center; gap: 32px; font-size: 14px; color: var(--muted); }
+    .socials a:hover { color: var(--text); }
+    footer { border-top: 1px solid var(--line); }
+    footer .container { display: flex; justify-content: space-between; padding-top: 28px; padding-bottom: 28px; font-size: 13px; color: var(--muted); }
+
+    /* Video modal */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 32px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .modal.open { opacity: 1; pointer-events: auto; }
+    .modal-box { width: 100%; max-width: 1100px; aspect-ratio: 16/9; position: relative; }
+    .modal-box.vertical { width: min(calc(85vh * 9 / 16), 100%); max-width: none; aspect-ratio: 9/16; }
+    .modal-box iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #000; }
+    .modal-box .empty { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); text-align: center; padding: 24px; }
+    .modal-box .empty strong { color: var(--text); font-weight: 500; font-size: 18px; }
+    .close { position: absolute; top: -48px; right: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #333; background: none; color: #fff; font-size: 16px; cursor: pointer; }
+    .close:hover { border-color: #777; }
+
+    /* Before / After player */
+    .modal-box.compare { width: auto; max-width: none; aspect-ratio: auto; }
+    .modal-box.compare #player { display: flex; gap: 20px; }
+    .compare-pane { width: min(calc(78vh * 9 / 16), 42vw); }
+    .compare-pane .label { text-align: center; margin-bottom: 10px; color: var(--text); }
+    .compare-pane iframe { height: auto; aspect-ratio: 9/16; }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      .services { grid-template-columns: repeat(2, 1fr); }
+      .service:nth-child(3) { padding-left: 0; border-left: none; }
+      .about { grid-template-columns: 1fr; gap: 48px; }
+    }
+    @media (max-width: 700px) {
+      .container { padding: 0 20px; }
+      nav ul, .status { display: none; }
+      .hero { padding-top: 130px; }
+      .grid { grid-template-columns: 1fr; }
+      .services { grid-template-columns: 1fr; }
+      .service, .service + .service { padding-left: 0; border-left: none; border-bottom: 1px solid var(--line); padding-bottom: 28px; }
+      section { padding: 88px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="nav">
+    <div class="container">
+      <a href="#" class="logo">Rucha Goje</a>
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="status">Available for work</div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <p class="label reveal">Video Editor &amp; Colorist</p>
+      <h1 class="reveal">Editing stories that <em>hold attention.</em></h1>
+      <div class="hero-row reveal">
+        <p>I edit commercials, brand ads and short-form content, with a focus on pacing, sound and color.</p>
+        <div class="actions">
+          <a href="#work" class="btn primary">View work</a>
+          <a href="#contact" class="btn">Get in touch</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="work">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="label">Selected work</p>
+          <h2>Recent <em>projects</em></h2>
+        </div>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="label">Services</p>
+          <h2>What I <em>do</em></h2>
+        </div>
+      </div>
+      <div class="services reveal">
+        <div class="service"><p class="label">01</p><h3>Video Editing</h3><p>Story structure, pacing and rhythm for ads, reels and social.</p></div>
+        <div class="service"><p class="label">02</p><h3>Color Grading</h3><p>Consistent, cinematic looks that match the mood of the brand.</p></div>
+        <div class="service"><p class="label">03</p><h3>Sound Design</h3><p>Clean dialogue, music edits and effects that add impact.</p></div>
+        <div class="service"><p class="label">04</p><h3>Motion Graphics</h3><p>Titles, captions and animated elements that support the story.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="container about">
+      <div class="about-text reveal">
+        <p class="label" style="margin-bottom:20px">About</p>
+        <p>I'm Rucha, a video editor who turns raw footage into videos people actually watch to the end.</p>
+        <p class="muted">I care about the details: the cut that lands on the beat, the grade that sets the mood, the sound that makes a moment hit. Open to freelance projects and full-time roles.</p>
+      </div>
+      <div class="reveal">
+        <p class="label" style="margin-bottom:20px">Tools</p>
+        <ul class="tools">
+          <li>Final Cut Pro <span>Editing</span></li>
+          <li>DaVinci Resolve <span>Editing &amp; Color</span></li>
+          <li>CapCut <span>Short-form</span></li>
+          <li>VN &amp; InShot <span>Mobile editing</span></li>
+          <li>Canva <span>Graphics</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container reveal">
+      <p class="label">Contact</p>
+      <h2>Let's make something <em>great.</em></h2>
+      <div class="contact-links">
+        <a href="mailto:ruchagoje@gmail.com" class="email">ruchagoje@gmail.com</a>
+        <a href="tel:+918688577334" class="email">+91 8688577334</a>
+      </div>
+      <div class="socials">
+        <a href="#" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">YouTube</a>
+        <a href="#" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <span>© 2026 Rucha Goje</span>
+      <a href="#">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" onclick="if (event.target === this) closeVideo()">
+    <div class="modal-box">
+      <button class="close" onclick="closeVideo()" aria-label="Close">✕</button>
+      <div id="player" style="width:100%;height:100%"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== EDIT YOUR VIDEOS HERE =====
+    // link: paste the full Google Drive share link. Leave "" until you have one.
+    // In Drive, set sharing to "Anyone with the link" or the video won't play.
+    // category: used for the filter buttons above the grid.
+    // For a before/after comparison, use before: and after: links instead of link:.
+    const projects = [
+      { title: "Brand Ad 01",      category: "Commercial", info: "Brand Ad", link: "https://drive.google.com/file/d/1sNxNcItorpCFwKWioPJfLagrwvNwk58_/view?usp=sharing" },
+      { title: "Brand Ad 02",      category: "Commercial", info: "Brand Ad", link: "https://drive.google.com/file/d/1ixHwRgUm_-f7W8neDNy8o3120k-ckjCS/view?usp=sharing" },
+      { title: "Brand Ad 03",      category: "Commercial", info: "Brand Ad", link: "https://drive.google.com/file/d/11AQ61UOwSEF4v2QdeY3qL_YnlClq6E3Z/view?usp=sharing" },
+      { title: "Reel 01",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/1g1j-My50UcwHLT0J7bNLeqXlJNC8oOmP/view?usp=sharing" },
+      { title: "Reel 02",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/1fNcTA2TnaFqRZltqVPIuSfOPUnmrAnLx/view?usp=sharing" },
+      { title: "Reel 03",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/1Z-v8Rvv151upjnFSxPiHQae0G-k03p_3/view?usp=sharing" },
+      { title: "Reel 04",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/1Onur9Akiy_NwgELMTr7xilD3J2BIt44c/view?usp=sharing" },
+      { title: "Reel 05",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/17LgxqFptFomS0gjl0d_psmc-QVWUvWGc/view?usp=sharing" },
+      { title: "Reel 06",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/1W_VFsx7oYPz6F1zP2gD7aR4uF3IIQUoa/view?usp=sharing" },
+      { title: "Reel 07",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/1i6LsEwckieF2aNXB1LYhTpRFa8eZwWAL/view?usp=sharing" },
+      { title: "Reel 08",          category: "Short-form", info: "Reel",    link: "https://drive.google.com/file/d/183PPi_Zg7F_1BqjJcBAcZO_yiCfeH1d_/view?usp=sharing" },
+      { title: "Color Grade",      category: "Commercial", info: "Before / After",
+        before: "https://drive.google.com/file/d/1ATr3D4A7tOLgNjMGLbzdAJP0Yp7w_Gvg/view?usp=sharing",
+        after:  "https://drive.google.com/file/d/1uJmdJhFngzugDnN-jg-bZ05gLwLIhXp1/view?usp=sharing" },
+    ];
+    // =================================
+
+    const playIcon = '<svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg>';
+    const grid = document.getElementById("grid");
+    const filters = document.getElementById("filters");
+
+    // Pulls the file ID out of links like drive.google.com/file/d/ID/view or ...open?id=ID
+    function driveId(link) {
+      const m = (link || "").match(/\/d\/([\w-]+)/) || (link || "").match(/[?&]id=([\w-]+)/);
+      return m ? m[1] : "";
+    }
+    const driveThumb = id => `url(https://drive.google.com/thumbnail?id=${id}&sz=w1200)`;
+
+    function splitThumb(before, after) {
+      return `<div class="split">${[["Before", before], ["After", after]].map(([tag, link]) => {
+        const id = driveId(link);
+        return `<div class="pane">
+          ${id ? `<div class="thumb-blur" style="background-image:${driveThumb(id)}"></div>
+                  <div class="thumb-img" style="background-image:${driveThumb(id)}"></div>` : ""}
+          <span class="pane-tag">${tag}</span></div>`;
+      }).join("")}</div>`;
+    }
+
+    projects.forEach((p, i) => {
+      const isCompare = !!(p.before || p.after);
+      const id = isCompare ? "" : driveId(p.link);
+      const card = document.createElement("div");
+      card.className = "card reveal";
+      card.dataset.category = p.category;
+      card.innerHTML = `
+        <div class="thumb">
+          ${isCompare ? splitThumb(p.before, p.after) : ""}
+          ${id ? `<div class="thumb-blur" style="background-image:${driveThumb(id)}"></div>` : ""}
+          ${isCompare ? "" : `<div class="thumb-img" ${id ? `style="background-image:${driveThumb(id)}"` : ""}></div>`}
+          <span class="num">${String(i + 1).padStart(2, "0")}</span>
+          <div class="mini-play">${playIcon}</div>
+        </div>
+        <div class="card-info"><h3></h3><p></p></div>`;
+      card.querySelector("h3").textContent = p.title;
+      card.querySelector("p").textContent = `${p.category} · ${p.info}`;
+      card.onclick = () => isCompare
+        ? openCompare(p.before, p.after)
+        : openVideo(p.link, card.classList.contains("vertical"));
+      // Detect vertical (9:16) videos from the thumbnail so they aren't cropped
+      if (id) {
+        const img = new Image();
+        img.onload = () => card.classList.toggle("vertical", img.naturalHeight > img.naturalWidth);
+        img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w400`;
+      }
+      grid.appendChild(card);
+    });
+
+    ["All", ...new Set(projects.map(p => p.category))].forEach((cat, i) => {
+      const b = document.createElement("button");
+      b.textContent = cat;
+      if (i === 0) b.className = "active";
+      b.onclick = () => {
+        filters.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        grid.querySelectorAll(".card").forEach(c =>
+          c.classList.toggle("hide", cat !== "All" && c.dataset.category !== cat));
+      };
+      filters.appendChild(b);
+    });
+
+    function openVideo(link, vertical = false) {
+      const id = driveId(link);
+      document.querySelector(".modal-box").classList.remove("compare");
+      document.querySelector(".modal-box").classList.toggle("vertical", vertical && !!id);
+      document.getElementById("player").innerHTML = id
+        ? `<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+        : `<div class="empty"><strong>Video coming soon</strong>Add a Google Drive link in the projects list to show it here.</div>`;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function openCompare(before, after) {
+      const box = document.querySelector(".modal-box");
+      box.classList.remove("vertical");
+      box.classList.add("compare");
+      document.getElementById("player").innerHTML = [["Before", before], ["After", after]].map(([tag, link]) => {
+        const id = driveId(link);
+        return `<div class="compare-pane"><p class="label">${tag}</p>${id
+          ? `<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+          : `<div class="empty" style="aspect-ratio:9/16;height:auto"><strong>Coming soon</strong></div>`}</div>`;
+      }).join("");
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeVideo() {
+      document.getElementById("modal").classList.remove("open");
+      document.getElementById("player").innerHTML = "";
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeVideo(); });
+
+    // Nav background on scroll
+    const nav = document.getElementById("nav");
+    window.addEventListener("scroll", () => nav.classList.toggle("scrolled", window.scrollY > 20));
+
+    // Fade-in on scroll
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
